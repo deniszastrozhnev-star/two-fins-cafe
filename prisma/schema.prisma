@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  OWNER
+  SELLER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  role         UserRole @default(SELLER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sales Sale[]
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  salePrice Int // ₽, продажная цена
+  costPrice Int      @default(0) // ₽, текущая закупочная цена (обновляется приходом)
+  stock     Int      @default(0)
+  minStock  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases Purchase[]
+  saleItems SaleItem[]
+
+  @@index([category])
+}
+
+model Purchase {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  amount    Int // ₽, сумма закупки целиком
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@index([productId, date])
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id])
+  totalAmount Int
+  createdAt   DateTime @default(now())
+
+  items SaleItem[]
+
+  @@index([sellerId, createdAt])
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Int // цена продажи, зафиксированная на момент продажи
+  unitCost  Int // закупочная цена, зафиксированная на момент продажи (для прибыли)
+  lineTotal Int
+
+  @@index([productId])
+  @@index([saleId])
+}

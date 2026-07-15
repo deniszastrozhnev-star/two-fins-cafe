@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la \"/c/Users/Two Fins/Desktop/TwoFinsKabinet\" 2>&1)"
+    ]
+  }
+}
