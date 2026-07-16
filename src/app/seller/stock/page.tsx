@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { formatRub } from "@/lib/money";
 import { stockTone, stockLabel } from "@/lib/stock";
+import { availablePortions, formatStock } from "@/lib/product";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -18,6 +19,9 @@ export default async function SellerStockPage() {
       salePrice: true,
       stock: true,
       minStock: true,
+      type: true,
+      unit: true,
+      yieldPerUnit: true,
     },
     orderBy: [{ category: "asc" }, { name: "asc" }],
   });
@@ -34,6 +38,7 @@ export default async function SellerStockPage() {
             {products.map((product) => {
               const tone = stockTone(product.stock, product.minStock);
               const label = stockLabel(product.stock, product.minStock);
+              const isRaw = product.type === "RAW_MATERIAL";
               return (
                 <div
                   key={product.id}
@@ -47,7 +52,8 @@ export default async function SellerStockPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {label && <Badge tone={tone ?? "neutral"}>{label}</Badge>}
-                    <Badge tone="neutral">остаток: {product.stock}</Badge>
+                    <Badge tone="neutral">остаток: {formatStock(product)}</Badge>
+                    {isRaw && <Badge tone="cyan">≈ {availablePortions(product)} порций</Badge>}
                   </div>
                 </div>
               );

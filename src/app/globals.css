@@ -1,11 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-base: #041e3d;
-  --color-brand-blue: #0b4f86;
-  --color-brand-cyan: #29d3e0;
-  --color-brand-violet: #5b7fff;
-  --color-brand-text: #f0f6fa;
+  --color-brand-base: #1a2b3c;
+  --color-brand-surface: #fff3e6;
+  --color-brand-accent: #ff6b35;
+  --color-brand-text: #fff3e6;
 
   --font-heading: var(--font-comfortaa), "Comic Sans MS", cursive;
   --font-sans:
@@ -50,17 +49,17 @@ h6 {
   background:
     radial-gradient(
       circle at 15% 20%,
-      var(--color-brand-blue) 0%,
+      var(--color-brand-accent) 0%,
       transparent 45%
     ),
     radial-gradient(
       circle at 85% 15%,
-      var(--color-brand-violet) 0%,
+      var(--color-brand-surface) 0%,
       transparent 40%
     ),
     radial-gradient(
       circle at 50% 90%,
-      var(--color-brand-cyan) 0%,
+      var(--color-brand-accent) 0%,
       transparent 40%
     );
   filter: blur(80px);

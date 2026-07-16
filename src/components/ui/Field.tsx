@@ -15,7 +15,7 @@ export function Label(props: LabelHTMLAttributes<HTMLLabelElement>) {
 }
 
 const controlClasses =
-  "w-full rounded-xl border border-white/15 bg-brand-base/60 px-3.5 py-2.5 text-brand-text placeholder:text-brand-text/40 outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition";
+  "w-full rounded-xl border border-white/15 bg-brand-base/60 px-3.5 py-2.5 text-brand-text placeholder:text-brand-text/40 outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return (

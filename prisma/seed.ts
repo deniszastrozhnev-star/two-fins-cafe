@@ -21,19 +21,49 @@ async function main() {
   const productData = [
     { name: "Вода 0.5л", category: "Напитки", salePrice: 100, costPrice: 40, stock: 40, minStock: 10 },
     { name: "Кола 0.33л", category: "Напитки", salePrice: 150, costPrice: 60, stock: 30, minStock: 10 },
-    { name: "Кофе американо", category: "Напитки", salePrice: 180, costPrice: 50, stock: 100, minStock: 20 },
     { name: "Мороженое стаканчик", category: "Мороженое", salePrice: 200, costPrice: 90, stock: 25, minStock: 8 },
     { name: "Чипсы", category: "Снеки", salePrice: 150, costPrice: 70, stock: 20, minStock: 5 },
     { name: "Шаурма", category: "Еда", salePrice: 350, costPrice: 150, stock: 15, minStock: 5 },
-  ];
+  ] as const;
+
+  const rawMaterialData = [
+    {
+      name: "Кофе американо",
+      category: "Напитки",
+      salePrice: 180, // ₽ за порцию
+      costPrice: 1200, // ₽ за 1 кг зёрен
+      unit: "KG",
+      yieldPerUnit: 20, // порций с 1 кг
+      stock: 2.5,
+      minStock: 0.5,
+    },
+    {
+      name: "Кислородный коктейль",
+      category: "Напитки",
+      salePrice: 150, // ₽ за порцию
+      costPrice: 800, // ₽ за 1 л смеси
+      unit: "L",
+      yieldPerUnit: 10, // порций с 1 л
+      stock: 3,
+      minStock: 1,
+    },
+  ] as const;
 
   for (const p of productData) {
     const existing = await prisma.product.findFirst({ where: { name: p.name } });
     if (!existing) {
-      await prisma.product.create({ data: p });
+      await prisma.product.create({ data: { ...p, type: "FINISHED_GOOD" } });
     }
   }
-  console.log(`Товаров готово: ${productData.length}`);
+
+  for (const p of rawMaterialData) {
+    const existing = await prisma.product.findFirst({ where: { name: p.name } });
+    if (!existing) {
+      await prisma.product.create({ data: { ...p, type: "RAW_MATERIAL" } });
+    }
+  }
+
+  console.log(`Товаров готово: ${productData.length + rawMaterialData.length}`);
 }
 
 main()

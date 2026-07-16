@@ -1,7 +1,7 @@
 const TONE_CLASSES = {
   neutral: "bg-white/10 text-brand-text/80",
-  cyan: "bg-brand-cyan/20 text-brand-cyan",
-  violet: "bg-brand-violet/20 text-brand-violet",
+  cyan: "bg-brand-accent/20 text-brand-accent",
+  violet: "bg-brand-surface/20 text-brand-surface",
   green: "bg-emerald-500/20 text-emerald-300",
   red: "bg-red-500/20 text-red-300",
   amber: "bg-amber-500/20 text-amber-300",

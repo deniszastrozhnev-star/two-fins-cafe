@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireOwner } from "@/lib/auth";
 import { formatRub } from "@/lib/money";
 import { stockTone, stockLabel } from "@/lib/stock";
+import { availablePortions, costPerPortion, formatStock, unitLabel } from "@/lib/product";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -36,6 +37,7 @@ export default async function ProductsPage() {
             {products.map((product) => {
               const tone = stockTone(product.stock, product.minStock);
               const label = stockLabel(product.stock, product.minStock);
+              const isRaw = product.type === "RAW_MATERIAL";
               return (
                 <Link
                   key={product.id}
@@ -43,17 +45,30 @@ export default async function ProductsPage() {
                   className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-white/5 sm:px-5"
                 >
                   <div>
-                    <p className="font-medium">{product.name}</p>
+                    <p className="font-medium">
+                      {product.name}
+                      {isRaw && (
+                        <span className="ml-2 text-xs font-normal text-brand-text/40">
+                          сырьё
+                        </span>
+                      )}
+                    </p>
                     <p className="text-xs text-brand-text/50">
-                      {product.category} · продажа {formatRub(product.salePrice)} ·
-                      закупка {formatRub(product.costPrice)}
+                      {product.category} · продажа {formatRub(product.salePrice)}
+                      {isRaw
+                        ? ` · сырьё ${formatRub(product.costPrice)}/${unitLabel(product)} · себестоимость порции ${formatRub(costPerPortion(product))}`
+                        : ` · закупка ${formatRub(product.costPrice)}`}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     {label && <Badge tone={tone ?? "neutral"}>{label}</Badge>}
                     <Badge tone="neutral">
-                      остаток: {product.stock} (мин. {product.minStock})
+                      остаток: {formatStock(product)}{" "}
+                      {isRaw
+                        ? `(мин. ${product.minStock} ${unitLabel(product)})`
+                        : `(мин. ${product.minStock})`}
                     </Badge>
+                    {isRaw && <Badge tone="cyan">≈ {availablePortions(product)} порций</Badge>}
                   </div>
                 </Link>
               );

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { costPerPortion, rawConsumption } from "@/lib/product";
 
 export type SaleItemInput = { productId: string; quantity: number };
 export type SaleResult = { error?: string; total?: number };
@@ -23,19 +24,25 @@ export async function createSaleAction(items: SaleItemInput[]): Promise<SaleResu
       const productById = new Map(products.map((p) => [p.id, p]));
 
       let totalAmount = 0;
+      const consumptionByProduct = new Map<string, number>();
       const saleItemsData = cleaned.map((item) => {
         const product = productById.get(item.productId);
         if (!product) throw new Error("Товар не найден");
-        if (product.stock < item.quantity) {
-          throw new Error(`Недостаточно на складе: «${product.name}» (осталось ${product.stock})`);
+
+        const consumption = rawConsumption(product, item.quantity);
+        if (product.stock < consumption) {
+          throw new Error(`Недостаточно на складе: «${product.name}»`);
         }
+        consumptionByProduct.set(product.id, consumption);
+
+        const unitCost = costPerPortion(product);
         const lineTotal = product.salePrice * item.quantity;
         totalAmount += lineTotal;
         return {
           productId: product.id,
           quantity: item.quantity,
           unitPrice: product.salePrice,
-          unitCost: product.costPrice,
+          unitCost,
           lineTotal,
         };
       });
@@ -48,10 +55,10 @@ export async function createSaleAction(items: SaleItemInput[]): Promise<SaleResu
         },
       });
 
-      for (const item of cleaned) {
+      for (const [productId, consumption] of consumptionByProduct) {
         await tx.product.update({
-          where: { id: item.productId },
-          data: { stock: { decrement: item.quantity } },
+          where: { id: productId },
+          data: { stock: { decrement: consumption } },
         });
       }
 

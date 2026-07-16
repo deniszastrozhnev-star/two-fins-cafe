@@ -163,7 +163,7 @@ export function SaleForm({ products }: { products: SaleProduct[] }) {
       )}
 
       <div className="sticky bottom-4 mt-2">
-        <Card className="border-brand-cyan/30">
+        <Card className="border-brand-accent/30">
           <CardBody className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm text-brand-text/60">

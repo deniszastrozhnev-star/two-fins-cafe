@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireOwner } from "@/lib/auth";
 import { formatRub } from "@/lib/money";
+import { unitLabel } from "@/lib/product";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -11,11 +12,11 @@ export default async function PurchasesPage() {
 
   const [products, purchases] = await Promise.all([
     prisma.product.findMany({
-      select: { id: true, name: true, category: true },
+      select: { id: true, name: true, category: true, type: true, unit: true },
       orderBy: [{ category: "asc" }, { name: "asc" }],
     }),
     prisma.purchase.findMany({
-      include: { product: { select: { name: true } } },
+      include: { product: { select: { name: true, type: true, unit: true } } },
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
@@ -56,7 +57,8 @@ export default async function PurchasesPage() {
                   <div>
                     <p className="font-medium">{purchase.product.name}</p>
                     <p className="text-xs text-brand-text/50">
-                      {purchase.date.toLocaleDateString("ru-RU")} · {purchase.quantity} шт.
+                      {purchase.date.toLocaleDateString("ru-RU")} · {purchase.quantity}{" "}
+                      {unitLabel(purchase.product)}.
                     </p>
                   </div>
                   <p className="font-medium">{formatRub(purchase.amount)}</p>

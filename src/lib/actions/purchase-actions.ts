@@ -9,7 +9,7 @@ export async function createPurchaseAction(formData: FormData) {
   await requireOwner();
 
   const productId = String(formData.get("productId") ?? "");
-  const quantity = Math.trunc(Number(formData.get("quantity") ?? 0));
+  const quantity = Number(formData.get("quantity") ?? 0);
   const amount = Math.trunc(Number(formData.get("amount") ?? 0));
   const dateRaw = String(formData.get("date") ?? "");
 

@@ -11,6 +11,16 @@ enum UserRole {
   SELLER
 }
 
+enum ProductType {
+  RAW_MATERIAL // сырьевой напиток: сырьё (кг/л), себестоимость порции = цена сырья / выход
+  FINISHED_GOOD // готовый товар: поштучный учёт
+}
+
+enum RawUnit {
+  KG
+  L
+}
+
 model User {
   id           String   @id @default(cuid())
   username     String   @unique
@@ -23,15 +33,18 @@ model User {
 }
 
 model Product {
-  id        String   @id @default(cuid())
-  name      String
-  category  String
-  salePrice Int // ₽, продажная цена
-  costPrice Int      @default(0) // ₽, текущая закупочная цена (обновляется приходом)
-  stock     Int      @default(0)
-  minStock  Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String      @id @default(cuid())
+  name         String
+  category     String
+  type         ProductType @default(FINISHED_GOOD)
+  salePrice    Int // ₽ за порцию (RAW_MATERIAL) или за штуку (FINISHED_GOOD)
+  costPrice    Int         @default(0) // ₽: для FINISHED_GOOD — за штуку; для RAW_MATERIAL — за единицу сырья (кг/л). Обновляется приходом.
+  stock        Float       @default(0) // для FINISHED_GOOD — штук; для RAW_MATERIAL — остаток сырья в единицах (кг/л)
+  minStock     Float       @default(0) // порог предупреждения, в тех же единицах, что stock
+  unit         RawUnit? // только для RAW_MATERIAL
+  yieldPerUnit Int? // только для RAW_MATERIAL: сколько порций выходит с одной единицы сырья
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
   purchases Purchase[]
   saleItems SaleItem[]
@@ -43,7 +56,7 @@ model Purchase {
   id        String   @id @default(cuid())
   productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  quantity  Int
+  quantity  Float // для RAW_MATERIAL — в кг/л, для FINISHED_GOOD — штук
   amount    Int // ₽, сумма закупки целиком
   date      DateTime @db.Date
   createdAt DateTime @default(now())

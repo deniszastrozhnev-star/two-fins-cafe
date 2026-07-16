@@ -16,7 +16,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       <header className="border-b border-white/10 bg-brand-base/70 backdrop-blur-md sticky top-0 z-20">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
-            <span className="font-heading text-lg font-bold text-brand-cyan whitespace-nowrap">
+            <span className="font-heading text-lg font-bold text-brand-accent whitespace-nowrap">
               Two Fins Кафе
             </span>
             <span className="hidden sm:inline text-xs text-brand-text/50">
@@ -35,7 +35,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
               key={link.href}
               href={link.href}
               className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition"
-              activeClassName="-translate-y-px bg-brand-cyan/20 text-brand-cyan shadow-[0_4px_14px_-4px_rgba(41,211,224,0.55)] ring-1 ring-inset ring-brand-cyan/30"
+              activeClassName="-translate-y-px bg-brand-accent/20 text-brand-accent shadow-[0_4px_14px_-4px_rgba(255,107,53,0.55)] ring-1 ring-inset ring-brand-accent/30"
               inactiveClassName="text-brand-text/60 hover:bg-white/5 hover:text-brand-text"
             >
               {link.label}

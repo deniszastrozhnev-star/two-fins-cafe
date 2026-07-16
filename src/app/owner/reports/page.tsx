@@ -4,6 +4,7 @@ import { getReportData } from "@/lib/reports";
 import { resolvePeriod, type PeriodKey } from "@/lib/period";
 import { formatRub } from "@/lib/money";
 import { stockTone, stockLabel } from "@/lib/stock";
+import { formatStock, unitLabel } from "@/lib/product";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -42,7 +43,7 @@ export default async function ReportsPage({
             href={`/owner/reports?period=${tab.key}`}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
               period.key === tab.key
-                ? "bg-brand-cyan/20 text-brand-cyan ring-1 ring-inset ring-brand-cyan/30"
+                ? "bg-brand-accent/20 text-brand-accent ring-1 ring-inset ring-brand-accent/30"
                 : "bg-white/5 text-brand-text/60 hover:bg-white/10 hover:text-brand-text"
             }`}
           >
@@ -77,10 +78,10 @@ export default async function ReportsPage({
             <p className="mt-1 text-2xl font-bold">{formatRub(report.cogs)}</p>
           </CardBody>
         </Card>
-        <Card className="border-brand-cyan/30">
+        <Card className="border-brand-accent/30">
           <CardBody>
             <p className="text-xs text-brand-text/50">Прибыль</p>
-            <p className="mt-1 text-2xl font-bold text-brand-cyan">
+            <p className="mt-1 text-2xl font-bold text-brand-accent">
               {formatRub(report.profit)}
             </p>
           </CardBody>
@@ -145,7 +146,7 @@ export default async function ReportsPage({
                         <p className="text-xs text-brand-text/50">{p.category}</p>
                       </div>
                       <Badge tone={tone ?? "neutral"}>
-                        {label} · {p.stock}/{p.minStock}
+                        {label} · {formatStock(p)}/{p.minStock} {unitLabel(p)}
                       </Badge>
                     </div>
                   );

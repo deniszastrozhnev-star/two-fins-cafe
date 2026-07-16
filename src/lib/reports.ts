@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { ProductType, RawUnit } from "@prisma/client";
 
 export type ReportPeriod = { from: Date; to: Date };
 
@@ -15,6 +16,8 @@ export type LowStockProduct = {
   category: string;
   stock: number;
   minStock: number;
+  type: ProductType;
+  unit: RawUnit | null;
 };
 
 export type ReportData = {
@@ -39,7 +42,7 @@ export async function getReportData({ from, to }: ReportPeriod): Promise<ReportD
     }),
     prisma.sale.count({ where: { createdAt: { gte: from, lte: to } } }),
     prisma.product.findMany({
-      select: { id: true, name: true, category: true, stock: true, minStock: true },
+      select: { id: true, name: true, category: true, stock: true, minStock: true, type: true, unit: true },
       orderBy: { name: "asc" },
     }),
   ]);
